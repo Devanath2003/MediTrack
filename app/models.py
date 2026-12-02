@@ -38,7 +38,7 @@ class Doctor(Base):
 
     # 1:1 Every doctor may have one doctor profile
 
-    profile: Mapped["DoctorProfile" | None] = relationship(back_populates="doctor", uselist=False, cascade="all, delete-orphan")
+    profile: Mapped["DoctorProfile | None"] = relationship(back_populates="doctor", uselist=False, cascade="all, delete-orphan")
 
     # uselist - tells SQLAlchemy this returns a single object, not a list
     #cascade - all: says be save or delete happen to the profile as happens to the doctor, orphan_delete: delte profiles that don't have corresponding doctor mapped
@@ -73,7 +73,7 @@ class Appointment(Base):
     status: Mapped[str] = mapped_column(String(20), nullable=False, default="SCHEDULED")
     notes: Mapped[str] = mapped_column(Text)
 
-    __table_args__ = (CheckConstraint("status IN ('SCHEDULED','COMPLETED','CANCELLED')", name="check_status_valid"))
+    __table_args__ = (CheckConstraint("status IN ('SCHEDULED','COMPLETED','CANCELLED')", name="check_status_valid"),)
 
     patient: Mapped["Patient"] = relationship(back_populates="appointments")
     doctor: Mapped["Doctor"] = relationship(back_populates="appointments")
@@ -90,14 +90,14 @@ class Medication(Base):
     name: Mapped[str] = mapped_column(String(100), unique=True, nullable=False)
     unit_price: Mapped[Decimal] = mapped_column(Numeric(8,2), nullable=False)
 
-    prescriptionitems: Mapped[list["PrescriptionItem"]] = relationship(back_populates="medication")
+    prescription_items: Mapped[list["PrescriptionItem"]] = relationship(back_populates="medication")
 
 class PrescriptionItem(Base):
 
     __tablename__ = "prescription_items"
 
     appointment_id: Mapped[int] = mapped_column(ForeignKey("appointments.id", ondelete="CASCADE"), primary_key=True)
-    medication_id: Mapped[int] = mapped_column(ForeignKey("medication.id",ondelete="RESTRICT"), primary_key=True)
+    medication_id: Mapped[int] = mapped_column(ForeignKey("medications.id",ondelete="RESTRICT"), primary_key=True)
 
     dosage: Mapped[str] = mapped_column(String(50), nullable=False)
     duration_days: Mapped[int] = mapped_column(nullable=False)
@@ -105,4 +105,5 @@ class PrescriptionItem(Base):
     appointment: Mapped["Appointment"] = relationship(back_populates="prescription_items")
     medication: Mapped["Medication"] = relationship(back_populates="prescription_items")
 
-    
+
+print("Completed.")
